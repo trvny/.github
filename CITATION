@@ -3,17 +3,19 @@ title: "滚"
 message: kurde
 type: software
 authors:
-  - affiliation: travnie
+  - affiliation: '@travnie'
     family-names: trvny
     name: travny
   - affiliation: '@anthropics'
     family-names: Claude
   - affiliation: '@mistral'
-    family-names: Mistral Vibe
-  - name: chatgpt
+    family-names: mistral-vibe
+  - affiliation: '@actions'
+    family-names: actions-user
+  - affiliation: '@openai'
+    family-names: ChatGPT
   - name: codex
   - name: Copilot
-  - name: actions-user
   - name: github-actions[bot]
   - name: dependabot[bot]
   - name: chatgpt-codex-connector[bot]
