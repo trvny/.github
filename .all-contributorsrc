@@ -426,7 +426,10 @@
       "avatar_url": "https://avatars.githubusercontent.com/in/484649?v=4",
       "profile": "https://github.com/apps/qodo-code-review",
       "contributions": [
-        "review"
+        {
+          "type": "review",
+          "url": "https://github.com/trvny/trvny/pulls?q=is%3Apr+reviewed-by%3Aqodo-code-review%5Bbot%5D"
+        }
       ]
     }
   ],
