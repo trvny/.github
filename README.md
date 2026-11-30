@@ -113,6 +113,9 @@ This project follows the [all-contributors](https://github.com/all-contributors/
       <td align="center" valign="top" width="14.29%"><a href="https://github.com/apps/gitguardian"><img src="https://avatars.githubusercontent.com/in/46505?v=4&amp;s=100" width="100px;" alt="gitguardian[bot]"/><br /><sub><b>gitguardian[bot]</b></sub></a><br /><a href="https://github.com/apps/gitguardian" title="Security">🛡️</a></td>
       <td align="center" valign="top" width="14.29%"><a href="https://github.com/mistral-vibe"><img src="https://avatars.githubusercontent.com/u/220374863?v=4&amp;s=100" width="100px;" alt="mistral-vibe"/><br /><sub><b>mistral-vibe</b></sub></a><br /><a href="https://github.com/travnie/aistee/commits?author=mistral-vibe" title="Code">💻</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.29%"><a href="https://github.com/apps/qodo-code-review"><img src="https://avatars.githubusercontent.com/in/484649?v=4&amp;s=100" width="100px;" alt="qodo-code-review[bot]"/><br /><sub><b>qodo-code-review[bot]</b></sub></a><br /><a href="https://github.com/apps/qodo-code-review" title="Reviewed Pull Requests">👀</a></td>
+    </tr>
   </tbody>
 </table>
 

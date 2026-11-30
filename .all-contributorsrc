@@ -419,6 +419,15 @@
           "url": "https://github.com/travnie/aistee/commits?author=mistral-vibe"
         }
       ]
+    },
+    {
+      "login": "qodo-code-review[bot]",
+      "name": "qodo-code-review[bot]",
+      "avatar_url": "https://avatars.githubusercontent.com/in/484649?v=4",
+      "profile": "https://github.com/apps/qodo-code-review",
+      "contributions": [
+        "review"
+      ]
     }
   ],
   "contributorsPerLine": 7,
