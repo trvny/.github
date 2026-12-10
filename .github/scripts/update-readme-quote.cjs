@@ -423,7 +423,7 @@ module.exports = async function updateReadme({
       `<i>❝${escapeHtml(quote)}❞</i>`,
       END_MARKER,
     ].join('\n');
-    updated = updated.replace(quotePattern, quoteReplacement);
+    updated = updated.replace(quotePattern, () => quoteReplacement);
     sourceName = source.name;
   } catch (error) {
     core.warning(`Quote sources unavailable: ${error.message}`);
@@ -436,7 +436,7 @@ module.exports = async function updateReadme({
     feedLimit(process.env.README_FEED_MAX_ENTRIES),
   );
   if (feedEntries.length > 0) {
-    updated = updated.replace(feedPattern, renderFeed(feedEntries));
+    updated = updated.replace(feedPattern, () => renderFeed(feedEntries));
   } else {
     core.warning('No feed entries loaded; preserving the current README feed block.');
   }

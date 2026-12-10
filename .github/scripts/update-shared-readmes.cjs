@@ -109,7 +109,7 @@ function syncBlocks(readme, feedBlock, quoteBlock, mode = 'both') {
 
   if (mode !== 'quote') {
     if (feedPattern.test(updated)) {
-      updated = updated.replace(feedPattern, feedBlock);
+      updated = updated.replace(feedPattern, () => feedBlock);
     } else {
       additions.push(`## 📰 Mininewsy\n\n${feedBlock}`);
     }
@@ -117,7 +117,7 @@ function syncBlocks(readme, feedBlock, quoteBlock, mode = 'both') {
 
   if (mode !== 'feed') {
     if (quotePattern.test(updated)) {
-      updated = updated.replace(quotePattern, quoteBlock);
+      updated = updated.replace(quotePattern, () => quoteBlock);
     } else {
       additions.push(
         [
@@ -151,9 +151,11 @@ function hasRequestedBlocks(readme, mode = 'both') {
   return (mode === 'quote' || hasFeed) && (mode === 'feed' || hasQuote);
 }
 
-async function fetchReadme(github, owner, repo, path = 'README.md') {
-  const repository = await github.rest.repos.get({ owner, repo });
-  const branch = repository.data.default_branch;
+async function fetchReadme(github, owner, repo, path = 'README.md', branch) {
+  if (!branch) {
+    const repository = await github.rest.repos.get({ owner, repo });
+    branch = repository.data.default_branch;
+  }
   const response = await github.rest.repos.getContent({
     owner,
     repo,
@@ -172,28 +174,34 @@ async function fetchReadme(github, owner, repo, path = 'README.md') {
   };
 }
 
+async function discoverReadmes(github, owner, repo, paths) {
+  const { data: { default_branch: branch } } = await github.rest.repos.get({ owner, repo });
+  const directory = paths[0].startsWith('profile/') ? 'profile' : '';
+  const { data } = await github.rest.repos.getContent({ owner, repo, path: directory, ref: branch });
+  if (!Array.isArray(data)) {
+    throw new Error(`${owner}/${repo}/${directory}: expected a directory`);
+  }
+  const existing = new Set(data.filter((entry) => entry.type === 'file').map((entry) => entry.path));
+  if (!existing.has(paths[0])) {
+    throw new Error(`${owner}/${repo}/${paths[0]}: primary README is missing`);
+  }
+  return { branch, paths: paths.filter((path) => existing.has(path)) };
+}
+
 async function updateReadme({
   github,
   core,
   owner,
   repo,
   path,
+  branch,
   mode,
   feedBlock,
   quoteBlock,
   openPrs,
   openPrLabels,
 }) {
-  let readme;
-  try {
-    readme = await fetchReadme(github, owner, repo, path);
-  } catch (error) {
-    if (path !== 'README.md' && error.status === 404) {
-      core.info(`${owner}/${repo}/${path}: file does not exist, skipping.`);
-      return;
-    }
-    throw error;
-  }
+  const readme = await fetchReadme(github, owner, repo, path, branch);
 
   if (path !== 'README.md' && !hasRequestedBlocks(readme.content, mode)) {
     core.info(`${owner}/${repo}/${path}: dynamic blocks not present, skipping.`);
@@ -250,13 +258,15 @@ module.exports = async function updateSharedReadmes({ github, context, core }) {
     const [owner, repo] = target.repository.split('/');
     core.startGroup(`Update ${target.repository} (${target.mode})`);
     try {
-      for (const path of README_PATHS) {
+      const readmes = await discoverReadmes(github, owner, repo, README_PATHS);
+      for (const path of readmes.paths) {
         await updateReadme({
           github,
           core,
           owner,
           repo,
           path,
+          branch: readmes.branch,
           mode: target.mode,
           feedBlock,
           quoteBlock,
@@ -278,13 +288,15 @@ module.exports = async function updateSharedReadmes({ github, context, core }) {
     core.startGroup(`Update organization profile ${target.repository} (${target.mode})`);
     try {
       const profileOpenPrs = await listPublicOrgOpenPrs({ github, org: owner });
-      for (const path of PROFILE_README_PATHS) {
+      const readmes = await discoverReadmes(github, owner, repo, PROFILE_README_PATHS);
+      for (const path of readmes.paths) {
         await updateReadme({
           github,
           core,
           owner,
           repo,
           path,
+          branch: readmes.branch,
           mode: target.mode,
           feedBlock,
           quoteBlock,
@@ -306,6 +318,7 @@ module.exports = async function updateSharedReadmes({ github, context, core }) {
 };
 
 module.exports._test = {
+  discoverReadmes,
   extractBlock,
   hasRequestedBlocks,
   parseTargets,
