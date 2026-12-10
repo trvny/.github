@@ -3,7 +3,8 @@ name: upkeep
 
 on: # yamllint disable-line rule:truthy
   schedule:
-    - cron: "37 21 */2 * *"
+    - cron: "37 21 1-31/4 * *" # includes EOL guard
+    - cron: "37 21 3-31/4 * *"
   workflow_dispatch:
     inputs:
       task:

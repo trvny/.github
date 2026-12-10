@@ -28,8 +28,8 @@ module.exports = async ({ github, context, core }) => {
     return;
   }
 
-  const dayOfMonth = Number(new Date().toISOString().slice(8, 10));
-  const scheduledEol = (dayOfMonth - 1) % 4 === 0;
+  // Scheduled events can arrive after midnight UTC.
+  const scheduledEol = context.payload?.schedule === '37 21 1-31/4 * *';
   const manualEol =
     context.eventName === 'workflow_dispatch' &&
     ['all', 'eol'].includes(process.env.MAINTENANCE_TASK);
