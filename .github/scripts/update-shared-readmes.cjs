@@ -174,18 +174,33 @@ async function fetchReadme(github, owner, repo, path = 'README.md', branch) {
   };
 }
 
+async function listTree(github, owner, repo, treeSha) {
+  const { data } = await github.rest.git.getTree({ owner, repo, tree_sha: treeSha });
+  if (data.truncated || !Array.isArray(data.tree)) {
+    throw new Error(`${owner}/${repo}: incomplete README tree`);
+  }
+  return data.tree;
+}
+
 async function discoverReadmes(github, owner, repo, paths) {
   const { data: { default_branch: branch } } = await github.rest.repos.get({ owner, repo });
-  const directory = paths[0].startsWith('profile/') ? 'profile' : '';
-  const { data } = await github.rest.repos.getContent({ owner, repo, path: directory, ref: branch });
-  if (!Array.isArray(data)) {
-    throw new Error(`${owner}/${repo}/${directory}: expected a directory`);
+  const profile = paths[0].startsWith('profile/');
+  let tree = await listTree(github, owner, repo, branch);
+  if (profile) {
+    const directory = tree.find((entry) => entry.path === 'profile' && entry.type === 'tree');
+    tree = directory ? await listTree(github, owner, repo, directory.sha) : [];
   }
-  const existing = new Set(data.filter((entry) => entry.type === 'file').map((entry) => entry.path));
-  if (!existing.has(paths[0])) {
+  // Git Trees includes regular files and symlinks as blobs, without the Contents API's 1,000-entry cap.
+  const prefix = profile ? 'profile/' : '';
+  const existing = new Set(tree.filter((entry) => entry.type === 'blob').map((entry) => prefix + entry.path));
+  const discovered = paths.filter((path) => existing.has(path));
+  if (!profile && !existing.has(paths[0])) {
     throw new Error(`${owner}/${repo}/${paths[0]}: primary README is missing`);
   }
-  return { branch, paths: paths.filter((path) => existing.has(path)) };
+  if (discovered.length === 0) {
+    throw new Error(`${owner}/${repo}/${prefix}: no README files found`);
+  }
+  return { branch, paths: discovered };
 }
 
 async function updateReadme({
@@ -201,7 +216,16 @@ async function updateReadme({
   openPrs,
   openPrLabels,
 }) {
-  const readme = await fetchReadme(github, owner, repo, path, branch);
+  let readme;
+  try {
+    readme = await fetchReadme(github, owner, repo, path, branch);
+  } catch (error) {
+    if (path !== 'README.md' && error.status === 404) {
+      core.info(`${owner}/${repo}/${path}: file does not exist, skipping.`);
+      return;
+    }
+    throw error;
+  }
 
   if (path !== 'README.md' && !hasRequestedBlocks(readme.content, mode)) {
     core.info(`${owner}/${repo}/${path}: dynamic blocks not present, skipping.`);
@@ -323,4 +347,5 @@ module.exports._test = {
   hasRequestedBlocks,
   parseTargets,
   syncBlocks,
+  updateReadme,
 };
