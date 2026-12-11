@@ -22,13 +22,13 @@ function githubFixture(trees) {
   return { github, calls };
 }
 
-test('discover root README files past Contents API limit, including symlinks', async () => {
+test('discover root README files past Contents API limit, without writing symlinks', async () => {
   const entries = Array.from({ length: 1001 }, (_, index) => blob('file-' + index));
   const { github, calls } = githubFixture({ main: { tree: [...entries,
     blob('README.md', '120000'), blob('README_pl.md'), tree('README_zh.md', 'nested'),
   ] } });
   assert.deepEqual(await discoverReadmes(github, 'owner', 'repo', rootPaths), {
-    branch: 'main', paths: ['README.md', 'README_pl.md'],
+    branch: 'main', paths: ['README_pl.md'], symlinks: ['README.md'],
   });
   assert.deepEqual(calls, [{ owner: 'owner', repo: 'repo', tree_sha: 'main' }]);
 });
@@ -39,9 +39,16 @@ test('profile translations do not require a primary README', async () => {
     'profile-tree': { tree: [blob('README_zh.md'), blob('README_pl.md')] },
   });
   assert.deepEqual(await discoverReadmes(github, 'owner', 'repo', profilePaths), {
-    branch: 'main', paths: ['profile/README_pl.md', 'profile/README_zh.md'],
+    branch: 'main', paths: ['profile/README_pl.md', 'profile/README_zh.md'], symlinks: [],
   });
   assert.deepEqual(calls.map((call) => call.tree_sha), ['main', 'profile-tree']);
+});
+
+test('symlink-only target is a safe no-op', async () => {
+  const { github } = githubFixture({ main: { tree: [blob('README.md', '120000')] } });
+  assert.deepEqual(await discoverReadmes(github, 'owner', 'repo', rootPaths), {
+    branch: 'main', paths: [], symlinks: ['README.md'],
+  });
 });
 
 test('missing root README, missing profile and truncated trees fail closed', async () => {

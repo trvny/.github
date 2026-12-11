@@ -5,6 +5,13 @@ on: # yamllint disable-line rule:truthy
   schedule:
     - cron: "37 21 1-31/4 * *" # includes EOL guard
     - cron: "37 21 3-31/4 * *"
+  pull_request:
+    paths:
+      - ".github/scripts/update-shared-readmes.cjs"
+      - ".github/scripts/update-shared-readmes.test.cjs"
+      - ".github/scripts/update-readme-quote.cjs"
+      - ".github/scripts/open-prs.cjs"
+      - ".github/workflows/upkeep.yml"
   workflow_dispatch:
     inputs:
       task:
@@ -32,11 +39,37 @@ env:
     travnie
 
 jobs:
+  readme-tests:
+    name: Test shared README updates
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.event_name == 'schedule' ||
+      inputs.task == 'all' ||
+      inputs.task == 'readmes'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/open-prs.cjs
+            .github/scripts/update-readme-quote.cjs
+            .github/scripts/update-shared-readmes.cjs
+            .github/scripts/update-shared-readmes.test.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: node --test .github/scripts/update-shared-readmes.test.cjs
+
   discover-repositories:
     name: Discover repositories
     if: >-
       github.event_name == 'schedule' ||
-      inputs.task != 'readmes'
+      (github.event_name == 'workflow_dispatch' && inputs.task != 'readmes')
     runs-on: ubuntu-slim
     timeout-minutes: 20
     permissions:
@@ -195,6 +228,7 @@ jobs:
 
   readmes:
     name: Refresh shared READMEs
+    needs: readme-tests
     if: >-
       github.event_name == 'schedule' ||
       inputs.task == 'all' ||

@@ -190,9 +190,10 @@ async function discoverReadmes(github, owner, repo, paths) {
     const directory = tree.find((entry) => entry.path === 'profile' && entry.type === 'tree');
     tree = directory ? await listTree(github, owner, repo, directory.sha) : [];
   }
-  // Git Trees includes regular files and symlinks as blobs, without the Contents API's 1,000-entry cap.
+  // Git Trees avoids the Contents API's 1,000-entry cap. Never write through symlinks.
   const prefix = profile ? 'profile/' : '';
   const existing = new Set(tree.filter((entry) => entry.type === 'blob').map((entry) => prefix + entry.path));
+  const aliases = new Set(tree.filter((entry) => entry.type === 'blob' && entry.mode === '120000').map((entry) => prefix + entry.path));
   const discovered = paths.filter((path) => existing.has(path));
   if (!profile && !existing.has(paths[0])) {
     throw new Error(`${owner}/${repo}/${paths[0]}: primary README is missing`);
@@ -200,7 +201,11 @@ async function discoverReadmes(github, owner, repo, paths) {
   if (discovered.length === 0) {
     throw new Error(`${owner}/${repo}/${prefix}: no README files found`);
   }
-  return { branch, paths: discovered };
+  return {
+    branch,
+    paths: discovered.filter((path) => !aliases.has(path)),
+    symlinks: discovered.filter((path) => aliases.has(path)),
+  };
 }
 
 async function updateReadme({
@@ -283,6 +288,9 @@ module.exports = async function updateSharedReadmes({ github, context, core }) {
     core.startGroup(`Update ${target.repository} (${target.mode})`);
     try {
       const readmes = await discoverReadmes(github, owner, repo, README_PATHS);
+      for (const path of readmes.symlinks) {
+        core.info(`${owner}/${repo}/${path}: symlink, skipping.`);
+      }
       for (const path of readmes.paths) {
         await updateReadme({
           github,
@@ -313,6 +321,9 @@ module.exports = async function updateSharedReadmes({ github, context, core }) {
     try {
       const profileOpenPrs = await listPublicOrgOpenPrs({ github, org: owner });
       const readmes = await discoverReadmes(github, owner, repo, PROFILE_README_PATHS);
+      for (const path of readmes.symlinks) {
+        core.info(`${owner}/${repo}/${path}: symlink, skipping.`);
+      }
       for (const path of readmes.paths) {
         await updateReadme({
           github,
