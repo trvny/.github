@@ -1,5 +1,10 @@
 const fs = require("fs");
 
+const COMMIT_IDENTITY = Object.freeze({
+  name: "github-actions[bot]",
+  email: "41898282+github-actions[bot]@users.noreply.github.com",
+});
+
 // Canonical sources in trvny/.ai; downstream copies get overwritten.
 const targets = {
   "trvny/trvny": [
@@ -58,6 +63,8 @@ module.exports = async ({ github, core }) => {
         sha,
         message: `chore: sync ${path} from trvny/.ai`,
         content: Buffer.from(want).toString("base64"),
+        author: COMMIT_IDENTITY,
+        committer: COMMIT_IDENTITY,
       });
       core.notice(`${full}:${path} updated`);
     }
