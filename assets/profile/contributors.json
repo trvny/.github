@@ -224,6 +224,13 @@
       "avatarUrl": "https://avatars.githubusercontent.com/in/484649?v=4",
       "profileUrl": "https://github.com/apps/qodo-code-review",
       "type": "Bot"
+    },
+    {
+      "id": 170092044,
+      "login": "szszl0",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/170092044?v=4",
+      "profileUrl": "https://github.com/szszl0",
+      "type": "User"
     }
   ]
 }
