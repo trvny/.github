@@ -237,13 +237,17 @@ async function collectCommitAuthors(github, repo, addActor) {
     if (!history) return;
 
     for (const commit of history.nodes) {
-      const addAuthors = (authors) => {
-        for (const author of authors?.nodes || []) {
+      // The git author is always first in Commit.authors and already scored
+      // via the contributors API contributions count, so only co-authors
+      // earn score here; the author still registers with score 0 in case
+      // the contributors API missed them.
+      const addAuthors = (authors, firstIsGitAuthor = false) => {
+        (authors?.nodes || []).forEach((author, index) => {
           const actor = commitAuthorActor(author);
-          if (actor) addActor(actor, 1);
-        }
+          if (actor) addActor(actor, firstIsGitAuthor && index === 0 ? 0 : 1);
+        });
       };
-      addAuthors(commit.authors);
+      addAuthors(commit.authors, true);
 
       let authorCursor = commit.authors?.pageInfo?.hasNextPage
         ? commit.authors.pageInfo.endCursor

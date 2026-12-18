@@ -234,7 +234,7 @@ test("commit author collection paginates the default branch history", async () =
   );
   assert.deepEqual(cursors, [null, "cursor-1"]);
   assert.deepEqual(seen, [
-    ["trvny", 1],
+    ["trvny", 0],
     ["gemini-code-assist", 1],
     ["gemini-code-assist[bot]", 1],
   ]);
