@@ -154,6 +154,37 @@ function commitAuthorActor(author) {
   };
 }
 
+async function commitAuthorPages(github, commitId, cursor) {
+  const data = await github.graphql(
+    `query($id: ID!, $cursor: String) {
+      node(id: $id) {
+        ... on Commit {
+          authors(first: 100, after: $cursor) {
+            nodes {
+              name
+              email
+              user {
+                login
+                databaseId
+                avatarUrl
+                url
+                __typename
+              }
+            }
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
+          }
+        }
+      }
+    }`,
+    { id: commitId, cursor },
+  );
+
+  return data.node?.authors;
+}
+
 async function collectCommitAuthors(github, repo, addActor) {
   let cursor = null;
 
@@ -166,7 +197,8 @@ async function collectCommitAuthors(github, repo, addActor) {
               ... on Commit {
                 history(first: 100, after: $cursor) {
                   nodes {
-                    authors(first: 10) {
+                    id
+                    authors(first: 100) {
                       nodes {
                         name
                         email
@@ -177,6 +209,10 @@ async function collectCommitAuthors(github, repo, addActor) {
                           url
                           __typename
                         }
+                      }
+                      pageInfo {
+                        hasNextPage
+                        endCursor
                       }
                     }
                   }
@@ -201,9 +237,24 @@ async function collectCommitAuthors(github, repo, addActor) {
     if (!history) return;
 
     for (const commit of history.nodes) {
-      for (const author of commit.authors?.nodes || []) {
-        const actor = commitAuthorActor(author);
-        if (actor) addActor(actor, 1);
+      const addAuthors = (authors) => {
+        for (const author of authors?.nodes || []) {
+          const actor = commitAuthorActor(author);
+          if (actor) addActor(actor, 1);
+        }
+      };
+      addAuthors(commit.authors);
+
+      let authorCursor = commit.authors?.pageInfo?.hasNextPage
+        ? commit.authors.pageInfo.endCursor
+        : null;
+      while (authorCursor) {
+        const authors = await commitAuthorPages(github, commit.id, authorCursor);
+        if (!authors) break;
+        addAuthors(authors);
+        authorCursor = authors.pageInfo.hasNextPage
+          ? authors.pageInfo.endCursor
+          : null;
       }
     }
 
@@ -566,10 +617,10 @@ function mergeAggregateById(aggregate) {
   const merged = [];
 
   for (const member of aggregate.values()) {
-    const existing = merged.find(
-      (candidate) =>
-        (member.id && candidate.id === member.id) ||
-        candidate.login.toLowerCase() === member.login.toLowerCase(),
+    const existing = merged.find((candidate) =>
+      member.id && candidate.id
+        ? member.id === candidate.id
+        : candidate.login.toLowerCase() === member.login.toLowerCase(),
     );
     if (!existing) {
       merged.push({ ...member });

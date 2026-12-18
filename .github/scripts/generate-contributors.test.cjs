@@ -169,6 +169,7 @@ test("commit author collection paginates the default branch history", async () =
           target: {
             history: {
               nodes: [{
+                id: "commit-1",
                 authors: {
                   nodes: [
                     { name: "trvny", email: "x@example.com", user: {
@@ -178,6 +179,7 @@ test("commit author collection paginates the default branch history", async () =
                     } },
                     { name: "Gemini", email: "200291788+gemini-code-assist@users.noreply.github.com", user: null },
                   ],
+                  pageInfo: { hasNextPage: true, endCursor: "authors-1" },
                 },
               }],
               pageInfo: { hasNextPage: true, endCursor: "cursor-1" },
@@ -192,10 +194,12 @@ test("commit author collection paginates the default branch history", async () =
           target: {
             history: {
               nodes: [{
+                id: "commit-1",
                 authors: {
                   nodes: [
                     { name: "Muse", email: "noreply@muse.ai", user: null },
                   ],
+                  pageInfo: { hasNextPage: false, endCursor: null },
                 },
               }],
               pageInfo: { hasNextPage: false, endCursor: null },
@@ -207,7 +211,17 @@ test("commit author collection paginates the default branch history", async () =
   ];
   const cursors = [];
   const github = {
-    graphql: async (_query, variables) => {
+    graphql: async (query, variables) => {
+      if (query.includes("node(id:")) {
+        assert.equal(variables.id, "commit-1");
+        assert.equal(variables.cursor, "authors-1");
+        return { node: { authors: {
+          nodes: [
+            { name: "gemini-code-assist[bot]", email: "176961590+gemini-code-assist[bot]@users.noreply.github.com", user: null },
+          ],
+          pageInfo: { hasNextPage: false, endCursor: null },
+        } } };
+      }
       cursors.push(variables.cursor);
       return pages[cursors.length - 1];
     },
@@ -219,7 +233,11 @@ test("commit author collection paginates the default branch history", async () =
     (actor, score) => seen.push([actor.login, score]),
   );
   assert.deepEqual(cursors, [null, "cursor-1"]);
-  assert.deepEqual(seen, [["trvny", 1], ["gemini-code-assist", 1]]);
+  assert.deepEqual(seen, [
+    ["trvny", 1],
+    ["gemini-code-assist", 1],
+    ["gemini-code-assist[bot]", 1],
+  ]);
 });
 
 test("commit author collection tolerates an empty repository", async () => {
@@ -233,4 +251,18 @@ test("commit author collection tolerates an empty repository", async () => {
     () => { calls += 1; },
   );
   assert.equal(calls, 0);
+});
+
+test("merge by ID never collapses distinct accounts sharing a login", () => {
+  const aggregate = new Map([
+    ["id:1", {
+      id: 1, login: "shared", type: "User", score: 1,
+      avatarUrl: null, profileUrl: "https://github.com/shared",
+    }],
+    ["id:2", {
+      id: 2, login: "Shared", type: "Bot", score: 1,
+      avatarUrl: null, profileUrl: "https://github.com/apps/shared",
+    }],
+  ]);
+  assert.equal(mergeAggregateById(aggregate).size, 2);
 });
