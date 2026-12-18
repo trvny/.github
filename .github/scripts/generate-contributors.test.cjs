@@ -1,7 +1,13 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 
-const { buildLanguageSvg } = require("./generate-contributors.cjs");
+const {
+  buildLanguageSvg,
+  collectCommitAuthors,
+  commitAuthorActor,
+  mergeAggregateById,
+  normalizeActor,
+} = require("./generate-contributors.cjs");
 
 test("language card keeps a real donut and aggregated percentages", () => {
   const svg = buildLanguageSvg([["Kotlin", 50], ["TypeScript", 30], ["Python", 20]]);
@@ -56,4 +62,175 @@ test("donut arc lengths and offsets match each language share", () => {
     assert.ok(Math.abs(dashOffset + offset) < 0.001);
     offset += length;
   }
+});
+
+test("commit co-authors resolve from GraphQL user and noreply email", () => {
+  const geminiUser = commitAuthorActor({
+    name: "Gemini",
+    email: "200291788+gemini-code-assist@users.noreply.github.com",
+    user: {
+      login: "gemini-code-assist",
+      databaseId: 200291788,
+      avatarUrl: "https://avatars.githubusercontent.com/u/200291788?v=4",
+      url: "https://github.com/gemini-code-assist",
+      __typename: "User",
+    },
+  });
+  assert.equal(normalizeActor(geminiUser).id, 200291788);
+  assert.equal(normalizeActor(geminiUser).login, "gemini-code-assist");
+
+  const geminiBot = commitAuthorActor({
+    name: "gemini-code-assist[bot]",
+    email: "176961590+gemini-code-assist[bot]@users.noreply.github.com",
+    user: null,
+  });
+  assert.deepEqual(normalizeActor(geminiBot), {
+    id: 176961590,
+    login: "gemini-code-assist[bot]",
+    avatarUrl: "https://avatars.githubusercontent.com/u/176961590?v=4",
+    profileUrl: "https://github.com/apps/gemini-code-assist",
+    type: "Bot",
+  });
+
+  // No linked GitHub account: nothing safe to put on the roster.
+  assert.equal(
+    commitAuthorActor({ name: "Muse", email: "noreply@muse.ai", user: null }),
+    null,
+  );
+  assert.equal(commitAuthorActor(null), null);
+});
+
+test("GraphQL bot display login canonicalizes to the REST login", () => {
+  const copilot = normalizeActor({
+    login: "Copilot",
+    databaseId: 175728472,
+    avatarUrl: "https://avatars.githubusercontent.com/in/946600?v=4",
+    url: "https://github.com/apps/copilot-pull-request-reviewer",
+    __typename: "Bot",
+  });
+  assert.equal(copilot.login, "copilot-pull-request-reviewer[bot]");
+  assert.equal(copilot.id, 175728472);
+});
+
+test("merge by ID collapses duplicate accounts, keeps distinct ones", () => {
+  const aggregate = new Map([
+    ["login:copilot[bot]", {
+      id: 175728472, login: "Copilot[bot]", type: "Bot", score: 3,
+      avatarUrl: "https://avatars.githubusercontent.com/in/946600?v=4",
+      profileUrl: "https://github.com/apps/copilot-pull-request-reviewer",
+    }],
+    ["id:175728472", {
+      id: 175728472, login: "copilot-pull-request-reviewer[bot]",
+      type: "Bot", score: 5,
+      avatarUrl: "https://avatars.githubusercontent.com/in/946600?v=4",
+      profileUrl: "https://github.com/apps/copilot-pull-request-reviewer",
+    }],
+    ["id:200291788", {
+      id: 200291788, login: "gemini-code-assist", type: "User", score: 1,
+      avatarUrl: null, profileUrl: "https://github.com/gemini-code-assist",
+    }],
+    ["id:176961590", {
+      id: 176961590, login: "gemini-code-assist[bot]", type: "Bot", score: 1,
+      avatarUrl: null,
+      profileUrl: "https://github.com/apps/gemini-code-assist",
+    }],
+    ["login:claude", {
+      id: null, login: "claude", type: "User", score: 2,
+      avatarUrl: null, profileUrl: "https://github.com/claude",
+    }],
+    ["id:81847", {
+      id: 81847, login: "claude", type: "User", score: 4,
+      avatarUrl: "https://avatars.githubusercontent.com/u/81847?v=4",
+      profileUrl: "https://github.com/claude",
+    }],
+  ]);
+
+  const merged = mergeAggregateById(aggregate);
+  assert.equal(merged.size, 4);
+
+  const copilot = merged.get("id:175728472");
+  assert.equal(copilot.login, "copilot-pull-request-reviewer[bot]");
+  assert.equal(copilot.score, 8);
+
+  // Same product, two accounts: both stay, like claude vs Claude[bot].
+  assert.ok(merged.has("id:200291788"));
+  assert.ok(merged.has("id:176961590"));
+
+  const claude = merged.get("id:81847");
+  assert.equal(claude.score, 6);
+  assert.match(claude.avatarUrl, /u\/81847/);
+});
+
+test("commit author collection paginates the default branch history", async () => {
+  const pages = [
+    {
+      repository: {
+        defaultBranchRef: {
+          target: {
+            history: {
+              nodes: [{
+                authors: {
+                  nodes: [
+                    { name: "trvny", email: "x@example.com", user: {
+                      login: "trvny", databaseId: 120686325,
+                      avatarUrl: null, url: "https://github.com/trvny",
+                      __typename: "User",
+                    } },
+                    { name: "Gemini", email: "200291788+gemini-code-assist@users.noreply.github.com", user: null },
+                  ],
+                },
+              }],
+              pageInfo: { hasNextPage: true, endCursor: "cursor-1" },
+            },
+          },
+        },
+      },
+    },
+    {
+      repository: {
+        defaultBranchRef: {
+          target: {
+            history: {
+              nodes: [{
+                authors: {
+                  nodes: [
+                    { name: "Muse", email: "noreply@muse.ai", user: null },
+                  ],
+                },
+              }],
+              pageInfo: { hasNextPage: false, endCursor: null },
+            },
+          },
+        },
+      },
+    },
+  ];
+  const cursors = [];
+  const github = {
+    graphql: async (_query, variables) => {
+      cursors.push(variables.cursor);
+      return pages[cursors.length - 1];
+    },
+  };
+  const seen = [];
+  await collectCommitAuthors(
+    github,
+    { owner: { login: "travnie" }, name: "aistee" },
+    (actor, score) => seen.push([actor.login, score]),
+  );
+  assert.deepEqual(cursors, [null, "cursor-1"]);
+  assert.deepEqual(seen, [["trvny", 1], ["gemini-code-assist", 1]]);
+});
+
+test("commit author collection tolerates an empty repository", async () => {
+  const github = {
+    graphql: async () => ({ repository: { defaultBranchRef: null } }),
+  };
+  let calls = 0;
+  await collectCommitAuthors(
+    github,
+    { owner: { login: "trvny" }, name: "empty" },
+    () => { calls += 1; },
+  );
+  assert.equal(calls, 0);
 });

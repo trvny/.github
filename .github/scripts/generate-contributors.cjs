@@ -13,8 +13,16 @@ const MARGIN = 20;
 const TITLE_HEIGHT = 66;
 const FOOTER_GAP = 20;
 
+// GraphQL reports some bots under a display login that differs from the REST
+// login for the same account; canonicalize so both sources merge into one.
+const LOGIN_ALIASES = new Map([
+  ["copilot[bot]", "copilot-pull-request-reviewer[bot]"],
+]);
+
 function keyFor(member) {
-  return `login:${member.login.toLowerCase()}`;
+  return Number.isSafeInteger(member.id) && member.id > 0
+    ? `id:${member.id}`
+    : `login:${member.login.toLowerCase()}`;
 }
 
 function stableMember(member) {
@@ -40,16 +48,22 @@ function normalizeActor(actor) {
   if (!actor?.login) return null;
   const type = actor.type || actor.__typename || "User";
   if (type === "Organization") return null;
-  const login = type === "Bot" && !actor.login.endsWith("[bot]")
+  const rawLogin = type === "Bot" && !actor.login.endsWith("[bot]")
     ? `${actor.login}[bot]`
     : actor.login;
+  const login = LOGIN_ALIASES.get(rawLogin.toLowerCase()) || rawLogin;
+  const id = [actor.id, actor.databaseId].find(
+    (value) => Number.isSafeInteger(value) && value > 0,
+  );
   return {
-    id: Number.isSafeInteger(actor.id) ? actor.id : null,
+    id: id || null,
     login,
     avatarUrl: actor.avatar_url || actor.avatarUrl || null,
     profileUrl: actor.html_url ||
       (actor.url?.startsWith("https://github.com/") ? actor.url : null) ||
-      `https://github.com/${login}`,
+      (type === "Bot"
+        ? `https://github.com/apps/${login.replace(/\[bot\]$/i, "")}`
+        : `https://github.com/${login}`),
     type,
   };
 }
@@ -109,6 +123,94 @@ async function listContributors(github, repo) {
   }
 }
 
+// Commit authorship is the only trace some contributors leave: co-authors
+// (Co-authored-by trailers) never appear in the contributors API, and agents
+// such as Gemini Code Assist may have no PR, review or comment activity at
+// all. GraphQL Commit.authors covers the author and every co-author and
+// resolves each to a GitHub account when the email is linked to one.
+function commitAuthorActor(author) {
+  if (!author) return null;
+  if (author.user?.login) return author.user;
+
+  // Unresolved by GraphQL, but a noreply email still carries the account:
+  // "176961590+gemini-code-assist[bot]@users.noreply.github.com".
+  const match = /^(\d+)\+([^@]+)@users\.noreply\.github\.com$/i.exec(
+    author.email || "",
+  );
+  if (!match) return null;
+
+  const id = Number(match[1]);
+  const login = match[2];
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const isBot = login.endsWith("[bot]");
+  return {
+    id,
+    login,
+    avatar_url: `https://avatars.githubusercontent.com/u/${id}?v=4`,
+    html_url: isBot
+      ? `https://github.com/apps/${login.slice(0, -"[bot]".length)}`
+      : `https://github.com/${login}`,
+    type: isBot ? "Bot" : "User",
+  };
+}
+
+async function collectCommitAuthors(github, repo, addActor) {
+  let cursor = null;
+
+  do {
+    const data = await github.graphql(
+      `query($owner: String!, $name: String!, $cursor: String) {
+        repository(owner: $owner, name: $name) {
+          defaultBranchRef {
+            target {
+              ... on Commit {
+                history(first: 100, after: $cursor) {
+                  nodes {
+                    authors(first: 10) {
+                      nodes {
+                        name
+                        email
+                        user {
+                          login
+                          databaseId
+                          avatarUrl
+                          url
+                          __typename
+                        }
+                      }
+                    }
+                  }
+                  pageInfo {
+                    hasNextPage
+                    endCursor
+                  }
+                }
+              }
+            }
+          }
+        }
+      }`,
+      {
+        owner: repo.owner.login,
+        name: repo.name,
+        cursor,
+      },
+    );
+
+    const history = data.repository?.defaultBranchRef?.target?.history;
+    if (!history) return;
+
+    for (const commit of history.nodes) {
+      for (const author of commit.authors?.nodes || []) {
+        const actor = commitAuthorActor(author);
+        if (actor) addActor(actor, 1);
+      }
+    }
+
+    cursor = history.pageInfo.hasNextPage ? history.pageInfo.endCursor : null;
+  } while (cursor);
+}
+
 // Repository-wide endpoints cover activity outside PR authorship/reviews.
 async function collectRepositoryActivityActors(github, repo, addActor) {
   const { login: owner } = repo.owner;
@@ -158,6 +260,7 @@ async function pullRequestReviewPages(github, pullId, cursor) {
               submittedAt
               author {
                 login
+                databaseId
                 avatarUrl
                 url
                 __typename
@@ -195,6 +298,7 @@ async function collectPullRequestActors(github, repo, addActor) {
               closedAt
               author {
                 login
+                databaseId
                 avatarUrl
                 url
                 __typename
@@ -204,6 +308,7 @@ async function collectPullRequestActors(github, repo, addActor) {
                   submittedAt
                   author {
                     login
+                    databaseId
                     avatarUrl
                     url
                     __typename
@@ -265,6 +370,7 @@ async function discussionReplyPages(github, commentId, cursor) {
             nodes {
               author {
                 login
+                databaseId
                 avatarUrl
                 url
                 __typename
@@ -312,6 +418,7 @@ async function discussionCommentPages(github, discussionId, cursor) {
               id
               author {
                 login
+                databaseId
                 avatarUrl
                 url
                 __typename
@@ -320,6 +427,7 @@ async function discussionCommentPages(github, discussionId, cursor) {
                 nodes {
                   author {
                     login
+                    databaseId
                     avatarUrl
                     url
                     __typename
@@ -359,6 +467,7 @@ async function collectDiscussionActors(github, repo, addActor) {
               id
               author {
                 login
+                databaseId
                 avatarUrl
                 url
                 __typename
@@ -368,6 +477,7 @@ async function collectDiscussionActors(github, repo, addActor) {
                   id
                   author {
                     login
+                    databaseId
                     avatarUrl
                     url
                     __typename
@@ -376,6 +486,7 @@ async function collectDiscussionActors(github, repo, addActor) {
                     nodes {
                       author {
                         login
+                        databaseId
                         avatarUrl
                         url
                         __typename
@@ -435,14 +546,65 @@ async function collectDiscussionActors(github, repo, addActor) {
 }
 
 
+// The same account can arrive under different logins (REST vs GraphQL bot
+// names) or with an ID from one source and without from another. Merge those
+// entries so the roster lists each account once, keyed by ID when known.
+function canonicalRank(member) {
+  let rank = 0;
+  const profileSlug = /github\.com\/(?:apps\/)?([^/]+)\/?$/.exec(
+    member.profileUrl || "",
+  )?.[1];
+  const loginSlug = member.login.replace(/\[bot\]$/i, "");
+  if (profileSlug && profileSlug.toLowerCase() === loginSlug.toLowerCase()) {
+    rank += 2;
+  }
+  if (member.avatarUrl) rank += 1;
+  return rank;
+}
+
+function mergeAggregateById(aggregate) {
+  const merged = [];
+
+  for (const member of aggregate.values()) {
+    const existing = merged.find(
+      (candidate) =>
+        (member.id && candidate.id === member.id) ||
+        candidate.login.toLowerCase() === member.login.toLowerCase(),
+    );
+    if (!existing) {
+      merged.push({ ...member });
+      continue;
+    }
+
+    const [canonical, other] =
+      canonicalRank(member) > canonicalRank(existing) ||
+      (canonicalRank(member) === canonicalRank(existing) &&
+        member.score > existing.score)
+        ? [member, existing]
+        : [existing, member];
+    Object.assign(existing, {
+      id: existing.id || member.id || null,
+      login: canonical.login,
+      avatarUrl: canonical.avatarUrl || other.avatarUrl || null,
+      profileUrl: canonical.profileUrl || other.profileUrl || null,
+      type: canonical.type || other.type || "User",
+      score: existing.score + member.score,
+    });
+  }
+
+  return new Map(merged.map((member) => [keyFor(member), member]));
+}
+
 async function fillMissingIds(github, core, aggregate, previousMembers) {
-  const previousIds = new Map(previousMembers.map((member) => [keyFor(member), member.id]));
+  const previousIds = new Map(
+    previousMembers.map((member) => [member.login.toLowerCase(), member.id]),
+  );
   const lookupCache = new Map();
 
-  for (const [key, member] of aggregate) {
+  for (const member of aggregate.values()) {
     if (member.id) continue;
 
-    const previousId = previousIds.get(key);
+    const previousId = previousIds.get(member.login.toLowerCase());
     if (Number.isSafeInteger(previousId) && previousId > 0) {
       member.id = previousId;
       continue;
@@ -641,7 +803,7 @@ ${nodes}
 module.exports = async ({ github, core }) => {
   const force = process.env.FORCE_CONTRIBUTORS === "true";
   const repositories = await listRepositories(github);
-  const aggregate = new Map();
+  let aggregate = new Map();
   const languageTotals = new Map();
 
   const addActor = (actor, score = 1) => {
@@ -678,6 +840,7 @@ module.exports = async ({ github, core }) => {
       addActor(contributor, Number(contributor.contributions) || 1);
     }
 
+    await collectCommitAuthors(github, repo, addActor);
     await collectPullRequestActors(github, repo, addActor);
     await collectRepositoryActivityActors(github, repo, addActor);
     if (repo.has_discussions !== false) {
@@ -695,6 +858,7 @@ module.exports = async ({ github, core }) => {
 
   const previousState = readState();
   await fillMissingIds(github, core, aggregate, previousState.members);
+  aggregate = mergeAggregateById(aggregate);
   const previousKeys = new Set(previousState.members.map(keyFor));
   const currentKeys = new Set(aggregate.keys());
   const currentMembers = [...aggregate.values()].map(({ score, ...member }) => member);
@@ -758,3 +922,8 @@ module.exports = async ({ github, core }) => {
 };
 
 module.exports.buildLanguageSvg = buildLanguageSvg;
+module.exports.collectCommitAuthors = collectCommitAuthors;
+module.exports.commitAuthorActor = commitAuthorActor;
+module.exports.keyFor = keyFor;
+module.exports.mergeAggregateById = mergeAggregateById;
+module.exports.normalizeActor = normalizeActor;
