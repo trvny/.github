@@ -315,7 +315,8 @@ async function pullRequestReviewPages(github, pullId, cursor) {
               submittedAt
               author {
                 login
-                databaseId
+                ... on User { databaseId }
+                ... on Bot { databaseId }
                 avatarUrl
                 url
                 __typename
@@ -353,7 +354,8 @@ async function collectPullRequestActors(github, repo, addActor) {
               closedAt
               author {
                 login
-                databaseId
+                ... on User { databaseId }
+                ... on Bot { databaseId }
                 avatarUrl
                 url
                 __typename
@@ -363,7 +365,8 @@ async function collectPullRequestActors(github, repo, addActor) {
                   submittedAt
                   author {
                     login
-                    databaseId
+                    ... on User { databaseId }
+                    ... on Bot { databaseId }
                     avatarUrl
                     url
                     __typename
@@ -425,7 +428,8 @@ async function discussionReplyPages(github, commentId, cursor) {
             nodes {
               author {
                 login
-                databaseId
+                ... on User { databaseId }
+                ... on Bot { databaseId }
                 avatarUrl
                 url
                 __typename
@@ -473,7 +477,8 @@ async function discussionCommentPages(github, discussionId, cursor) {
               id
               author {
                 login
-                databaseId
+                ... on User { databaseId }
+                ... on Bot { databaseId }
                 avatarUrl
                 url
                 __typename
@@ -482,7 +487,8 @@ async function discussionCommentPages(github, discussionId, cursor) {
                 nodes {
                   author {
                     login
-                    databaseId
+                    ... on User { databaseId }
+                    ... on Bot { databaseId }
                     avatarUrl
                     url
                     __typename
@@ -522,7 +528,8 @@ async function collectDiscussionActors(github, repo, addActor) {
               id
               author {
                 login
-                databaseId
+                ... on User { databaseId }
+                ... on Bot { databaseId }
                 avatarUrl
                 url
                 __typename
@@ -532,7 +539,8 @@ async function collectDiscussionActors(github, repo, addActor) {
                   id
                   author {
                     login
-                    databaseId
+                    ... on User { databaseId }
+                    ... on Bot { databaseId }
                     avatarUrl
                     url
                     __typename
@@ -541,7 +549,8 @@ async function collectDiscussionActors(github, repo, addActor) {
                     nodes {
                       author {
                         login
-                        databaseId
+                        ... on User { databaseId }
+                        ... on Bot { databaseId }
                         avatarUrl
                         url
                         __typename

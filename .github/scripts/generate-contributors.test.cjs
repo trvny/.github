@@ -1,4 +1,6 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { test } = require("node:test");
 
 const {
@@ -265,4 +267,20 @@ test("merge by ID never collapses distinct accounts sharing a login", () => {
     }],
   ]);
   assert.equal(mergeAggregateById(aggregate).size, 2);
+});
+
+test("GraphQL author selections query databaseId through concrete types", () => {
+  // `author` is the Actor interface, which has no databaseId: a bare field makes
+  // the whole query fail validation on the real API while mocks still pass.
+  const lines = fs.readFileSync(path.join(__dirname, "generate-contributors.cjs"), "utf8").split("\n");
+  let authorBlocks = 0;
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].trim() !== "author {") continue;
+    authorBlocks += 1;
+    const indent = lines[i].search(/\S/);
+    for (let j = i + 1; j < lines.length && lines[j].search(/\S/) > indent; j += 1) {
+      assert.notEqual(lines[j].trim(), "databaseId", "bare databaseId under author at line " + (j + 1));
+    }
+  }
+  assert.ok(authorBlocks >= 9, "expected the Actor author selections to be found");
 });
