@@ -39,7 +39,7 @@
     {
       "id": 81847,
       "login": "claude",
-      "avatarUrl": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/81847?u=577eaff0520b33aadc0f9fb6d11f5cdb2dd9486e&v=4",
       "profileUrl": "https://github.com/claude",
       "type": "User"
     },
@@ -53,7 +53,7 @@
     {
       "id": 65916846,
       "login": "actions-user",
-      "avatarUrl": "https://avatars.githubusercontent.com/u/65916846?v=4",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/65916846?u=c2be3ca7b76add4f8d8ed872c7bae0a7a9a71991&v=4",
       "profileUrl": "https://github.com/actions-user",
       "type": "User"
     },
@@ -156,13 +156,6 @@
       "type": "Bot"
     },
     {
-      "id": 175728472,
-      "login": "Copilot[bot]",
-      "avatarUrl": "https://avatars.githubusercontent.com/in/946600?v=4",
-      "profileUrl": "https://github.com/apps/copilot-pull-request-reviewer",
-      "type": "Bot"
-    },
-    {
       "id": 35613825,
       "login": "vercel[bot]",
       "avatarUrl": "https://avatars.githubusercontent.com/in/8329?v=4",
@@ -185,7 +178,7 @@
     },
     {
       "id": 198982749,
-      "login": "copilot-swe-agent[bot]",
+      "login": "Copilot",
       "avatarUrl": "https://avatars.githubusercontent.com/in/1143301?v=4",
       "profileUrl": "https://github.com/apps/copilot-swe-agent",
       "type": "Bot"
@@ -214,7 +207,7 @@
     {
       "id": 220374863,
       "login": "mistral-vibe",
-      "avatarUrl": "https://avatars.githubusercontent.com/u/220374863?v=4",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/220374863?u=180dda8544c0347a2a7f1b45e381b1889cadadaf&v=4",
       "profileUrl": "https://github.com/mistral-vibe",
       "type": "User"
     },
@@ -230,6 +223,41 @@
       "login": "szszl0",
       "avatarUrl": "https://avatars.githubusercontent.com/u/170092044?v=4",
       "profileUrl": "https://github.com/szszl0",
+      "type": "User"
+    },
+    {
+      "id": 219476624,
+      "login": "claudiusz69[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/219476624?v=4",
+      "profileUrl": "https://github.com/apps/claudiusz69",
+      "type": "Bot"
+    },
+    {
+      "id": 167951170,
+      "login": "cognition-team",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/167951170?u=47a072a958fc83f514575f9e8e83ca8760d09ae7&v=4",
+      "profileUrl": "https://github.com/cognition-team",
+      "type": "User"
+    },
+    {
+      "id": 200291788,
+      "login": "gemini-code-assist",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/200291788?u=a46fe72e6161d97d794c921d6fce4b915a8d3424&v=4",
+      "profileUrl": "https://github.com/gemini-code-assist",
+      "type": "User"
+    },
+    {
+      "id": 176961590,
+      "login": "gemini-code-assist[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/956858?v=4",
+      "profileUrl": "https://github.com/gemini-code-assist%5Bbot%5D",
+      "type": "User"
+    },
+    {
+      "id": 188008098,
+      "login": "stepsecurity-app[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/1053343?v=4",
+      "profileUrl": "https://github.com/stepsecurity-app%5Bbot%5D",
       "type": "User"
     }
   ]
