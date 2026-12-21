@@ -19,6 +19,18 @@ const LOGIN_ALIASES = new Map([
   ["copilot[bot]", "copilot-pull-request-reviewer[bot]"],
 ]);
 
+// Co-authors known only from Co-authored-by trailers, with no GitHub account
+// linked to the trailer email. Keyed by exact trailer email (lowercase);
+// the roster entry is the display name only -- no account ID, avatar or
+// profile URL is invented for them.
+const TRAILER_ALIASES = new Map([
+  ["noreply@muse.ai", { login: "Muse" }],
+  ["grok-export@users.noreply.github.com", { login: "Grok" }],
+]);
+const UNLINKED_LOGINS = new Set(
+  [...TRAILER_ALIASES.values()].map((alias) => alias.login.toLowerCase()),
+);
+
 function keyFor(member) {
   return Number.isSafeInteger(member.id) && member.id > 0
     ? `id:${member.id}`
@@ -59,11 +71,13 @@ function normalizeActor(actor) {
     id: id || null,
     login,
     avatarUrl: actor.avatar_url || actor.avatarUrl || null,
-    profileUrl: actor.html_url ||
-      (actor.url?.startsWith("https://github.com/") ? actor.url : null) ||
-      (type === "Bot"
-        ? `https://github.com/apps/${login.replace(/\[bot\]$/i, "")}`
-        : `https://github.com/${login}`),
+    profileUrl: "profileUrl" in actor
+      ? actor.profileUrl
+      : actor.html_url ||
+        (actor.url?.startsWith("https://github.com/") ? actor.url : null) ||
+        (type === "Bot"
+          ? `https://github.com/apps/${login.replace(/\[bot\]$/i, "")}`
+          : `https://github.com/${login}`),
     type,
   };
 }
@@ -131,6 +145,17 @@ async function listContributors(github, repo) {
 function commitAuthorActor(author) {
   if (!author) return null;
   if (author.user?.login) return author.user;
+
+  const alias = TRAILER_ALIASES.get((author.email || "").toLowerCase());
+  if (alias) {
+    return {
+      id: null,
+      login: alias.login,
+      avatar_url: null,
+      profileUrl: null,
+      type: "User",
+    };
+  }
 
   // Unresolved by GraphQL, but a noreply email still carries the account:
   // "176961590+gemini-code-assist[bot]@users.noreply.github.com".
@@ -667,6 +692,9 @@ async function fillMissingIds(github, core, aggregate, previousMembers) {
 
   for (const member of aggregate.values()) {
     if (member.id) continue;
+    // Trailer-only co-authors have no GitHub account; never resolve their
+    // display name to an unrelated account that happens to share it.
+    if (UNLINKED_LOGINS.has(member.login.toLowerCase())) continue;
 
     const previousId = previousIds.get(member.login.toLowerCase());
     if (Number.isSafeInteger(previousId) && previousId > 0) {
@@ -986,6 +1014,7 @@ module.exports = async ({ github, core }) => {
 };
 
 module.exports.buildLanguageSvg = buildLanguageSvg;
+module.exports.buildSvg = buildSvg;
 module.exports.collectCommitAuthors = collectCommitAuthors;
 module.exports.commitAuthorActor = commitAuthorActor;
 module.exports.keyFor = keyFor;

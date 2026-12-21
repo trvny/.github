@@ -94,9 +94,28 @@ test("commit co-authors resolve from GraphQL user and noreply email", () => {
     type: "Bot",
   });
 
-  // No linked GitHub account: nothing safe to put on the roster.
+  // Trailer-only co-authors resolve through the alias table to a display
+  // name, with no invented account ID, avatar or profile URL.
+  assert.deepEqual(
+    normalizeActor(
+      commitAuthorActor({ name: "Muse", email: "noreply@muse.ai", user: null }),
+    ),
+    { id: null, login: "Muse", avatarUrl: null, profileUrl: null, type: "User" },
+  );
+  assert.deepEqual(
+    normalizeActor(
+      commitAuthorActor({
+        name: "Grok",
+        email: "grok-export@users.noreply.github.com",
+        user: null,
+      }),
+    ),
+    { id: null, login: "Grok", avatarUrl: null, profileUrl: null, type: "User" },
+  );
+
+  // Unknown unlinked identity: nothing safe to put on the roster.
   assert.equal(
-    commitAuthorActor({ name: "Muse", email: "noreply@muse.ai", user: null }),
+    commitAuthorActor({ name: "Someone", email: "someone@example.com", user: null }),
     null,
   );
   assert.equal(commitAuthorActor(null), null);
@@ -239,6 +258,7 @@ test("commit author collection paginates the default branch history", async () =
     ["trvny", 0],
     ["gemini-code-assist", 1],
     ["gemini-code-assist[bot]", 1],
+    ["Muse", 0],
   ]);
 });
 
