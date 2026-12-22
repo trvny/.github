@@ -26,7 +26,7 @@ jobs:
       - name: Set up Node for language tests
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version: "26"
 
       - name: Test language donut renderer
         run: node --test .github/scripts/generate-contributors.test.cjs
