@@ -27,11 +27,10 @@ const TRAILER_ALIASES = new Map([
   ["noreply@muse.ai", { login: "Muse" }],
   ["grok-export@users.noreply.github.com", { login: "Grok" }],
 ]);
-const UNLINKED_LOGINS = new Set(
-  [...TRAILER_ALIASES.values()].map((alias) => alias.login.toLowerCase()),
-);
 
 function keyFor(member) {
+  // A trailer-only name must never collide with a real account of the same login.
+  if (member.unlinked) return `alias:${member.login.toLowerCase()}`;
   return Number.isSafeInteger(member.id) && member.id > 0
     ? `id:${member.id}`
     : `login:${member.login.toLowerCase()}`;
@@ -44,6 +43,7 @@ function stableMember(member) {
     avatarUrl: member.avatarUrl || null,
     profileUrl: member.profileUrl || null,
     type: member.type || "User",
+    ...(member.unlinked && { unlinked: true }),
   };
 }
 
@@ -79,6 +79,7 @@ function normalizeActor(actor) {
           ? `https://github.com/apps/${login.replace(/\[bot\]$/i, "")}`
           : `https://github.com/${login}`),
     type,
+    ...(actor.unlinked && { unlinked: true }),
   };
 }
 
@@ -154,6 +155,7 @@ function commitAuthorActor(author) {
       avatar_url: null,
       profileUrl: null,
       type: "User",
+      unlinked: true,
     };
   }
 
@@ -656,9 +658,10 @@ function mergeAggregateById(aggregate) {
 
   for (const member of aggregate.values()) {
     const existing = merged.find((candidate) =>
-      member.id && candidate.id
+      Boolean(candidate.unlinked) === Boolean(member.unlinked) &&
+      (member.id && candidate.id
         ? member.id === candidate.id
-        : candidate.login.toLowerCase() === member.login.toLowerCase(),
+        : candidate.login.toLowerCase() === member.login.toLowerCase()),
     );
     if (!existing) {
       merged.push({ ...member });
@@ -686,15 +689,16 @@ function mergeAggregateById(aggregate) {
 
 async function fillMissingIds(github, core, aggregate, previousMembers) {
   const previousIds = new Map(
-    previousMembers.map((member) => [member.login.toLowerCase(), member.id]),
+    previousMembers
+      .filter((member) => !member.unlinked)
+      .map((member) => [member.login.toLowerCase(), member.id]),
   );
   const lookupCache = new Map();
 
   for (const member of aggregate.values()) {
-    if (member.id) continue;
     // Trailer-only co-authors have no GitHub account; never resolve their
     // display name to an unrelated account that happens to share it.
-    if (UNLINKED_LOGINS.has(member.login.toLowerCase())) continue;
+    if (member.id || member.unlinked) continue;
 
     const previousId = previousIds.get(member.login.toLowerCase());
     if (Number.isSafeInteger(previousId) && previousId > 0) {

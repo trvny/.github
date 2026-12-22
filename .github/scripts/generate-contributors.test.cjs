@@ -7,6 +7,7 @@ const {
   buildLanguageSvg,
   collectCommitAuthors,
   commitAuthorActor,
+  keyFor,
   mergeAggregateById,
   normalizeActor,
 } = require("./generate-contributors.cjs");
@@ -100,7 +101,7 @@ test("commit co-authors resolve from GraphQL user and noreply email", () => {
     normalizeActor(
       commitAuthorActor({ name: "Muse", email: "noreply@muse.ai", user: null }),
     ),
-    { id: null, login: "Muse", avatarUrl: null, profileUrl: null, type: "User" },
+    { id: null, login: "Muse", avatarUrl: null, profileUrl: null, type: "User", unlinked: true },
   );
   assert.deepEqual(
     normalizeActor(
@@ -110,7 +111,7 @@ test("commit co-authors resolve from GraphQL user and noreply email", () => {
         user: null,
       }),
     ),
-    { id: null, login: "Grok", avatarUrl: null, profileUrl: null, type: "User" },
+    { id: null, login: "Grok", avatarUrl: null, profileUrl: null, type: "User", unlinked: true },
   );
 
   // Unknown unlinked identity: nothing safe to put on the roster.
@@ -303,4 +304,13 @@ test("GraphQL author selections query databaseId through concrete types", () => 
     }
   }
   assert.ok(authorBlocks >= 9, "expected the Actor author selections to be found");
+});
+
+test("a trailer alias never merges into a real account with the same login", () => {
+  const alias = { id: null, login: "Muse", unlinked: true, score: 2 };
+  const real = { id: 7, login: "muse", score: 3 };
+  const merged = mergeAggregateById(new Map([[keyFor(alias), alias], [keyFor(real), real]]));
+  assert.equal(merged.size, 2);
+  assert.equal(merged.get("alias:muse").score, 2);
+  assert.equal(merged.get("id:7").score, 3);
 });
