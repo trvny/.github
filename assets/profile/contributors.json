@@ -259,6 +259,22 @@
       "avatarUrl": "https://avatars.githubusercontent.com/in/1053343?v=4",
       "profileUrl": "https://github.com/stepsecurity-app%5Bbot%5D",
       "type": "User"
+    },
+    {
+      "id": null,
+      "login": "Muse",
+      "avatarUrl": null,
+      "profileUrl": null,
+      "type": "User",
+      "unlinked": true
+    },
+    {
+      "id": null,
+      "login": "Grok",
+      "avatarUrl": null,
+      "profileUrl": null,
+      "type": "User",
+      "unlinked": true
     }
   ]
 }
