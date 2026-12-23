@@ -87,7 +87,7 @@ jobs:
 
       - id: settings
         name: Sync repository settings
-        uses: joshjohanning/bulk-github-repo-settings-sync-action@1cfce57399b9703925002719b895835b9edb97fe # v2.17.0
+        uses: joshjohanning/bulk-github-repo-settings-sync-action@e5462fb55308a55e0ae26ef52473a5ae209a9dd3 # v2.17.1
         with:
           github-token: ${{ secrets.GH_PAT }}
           repositories: ${{ matrix.repositories }}
