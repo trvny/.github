@@ -33,7 +33,7 @@ No academic paper needed. Clear and reproducible beats impressive.
 - dangerous privilege escalation;
 - anything else that can meaningfully compromise users or systems.
 
-Ordinary bugs, crashes, broken layouts, feature requests and *"I dislike this API"* belong in the normal issue tracker.
+Ordinary bugs, non-security crashes, broken layouts, feature requests and *"I dislike this API"* belong in the normal issue tracker.
 
 ## Please avoid
 
