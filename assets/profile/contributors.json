@@ -275,6 +275,20 @@
       "profileUrl": null,
       "type": "User",
       "unlinked": true
+    },
+    {
+      "id": 119856028,
+      "login": "aikido-autofix[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/268977?v=4",
+      "profileUrl": "https://github.com/apps/aikido-autofix",
+      "type": "Bot"
+    },
+    {
+      "id": 96075541,
+      "login": "graphite-app[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/158384?v=4",
+      "profileUrl": "https://github.com/apps/graphite-app",
+      "type": "Bot"
     }
   ]
 }

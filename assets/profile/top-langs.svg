@@ -7,12 +7,12 @@
 .caption{fill:#fff;fill-opacity:.87;font:11px "Segoe UI",Ubuntu,sans-serif}
 </style>
 <rect x=".5" y=".5" width="349" height="376" rx="5" fill="url(#gradient)" stroke="#e4e2e2"/>
-<g><circle cx="30" cy="32" r="5" fill="#a97bff"/><text class="lang" x="43" y="36">Kotlin 30.5%</text></g>
-<g><circle cx="30" cy="60" r="5" fill="#3178c6"/><text class="lang" x="43" y="64">TypeScript 23.4%</text></g>
-<g><circle cx="30" cy="88" r="5" fill="#3572a5"/><text class="lang" x="43" y="92">Python 19.5%</text></g>
-<g><circle cx="30" cy="116" r="5" fill="#f1e05a"/><text class="lang" x="43" y="120">JavaScript 14.3%</text></g>
+<g><circle cx="30" cy="32" r="5" fill="#a97bff"/><text class="lang" x="43" y="36">Kotlin 31.0%</text></g>
+<g><circle cx="30" cy="60" r="5" fill="#3178c6"/><text class="lang" x="43" y="64">TypeScript 24.6%</text></g>
+<g><circle cx="30" cy="88" r="5" fill="#3572a5"/><text class="lang" x="43" y="92">Python 19.1%</text></g>
+<g><circle cx="30" cy="116" r="5" fill="#f1e05a"/><text class="lang" x="43" y="120">JavaScript 13.6%</text></g>
 <g><circle cx="30" cy="144" r="5" fill="#f34b7d"/><text class="lang" x="43" y="148">C++ 3.0%</text></g>
-<g><circle cx="30" cy="172" r="5" fill="#083fa1"/><text class="lang" x="43" y="176">Markdown 2.5%</text></g>
+<g><circle cx="30" cy="172" r="5" fill="#083fa1"/><text class="lang" x="43" y="176">Markdown 1.9%</text></g>
 <g><circle cx="30" cy="200" r="5" fill="#e34c26"/><text class="lang" x="43" y="204">HTML 1.5%</text></g>
 <g><circle cx="30" cy="228" r="5" fill="hsl(312 65% 50%)"/><text class="lang" x="43" y="232">C# 1.5%</text></g>
 <g><circle cx="30" cy="256" r="5" fill="#ff5d01"/><text class="lang" x="43" y="260">Astro 0.9%</text></g>
@@ -20,16 +20,16 @@
 <g><circle cx="30" cy="312" r="5" fill="hsl(184 65% 50%)"/><text class="lang" x="43" y="316">Other 2.2%</text></g>
 
 <circle cx="263" cy="181" r="56" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="16"/>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#a97bff" stroke-width="16" stroke-dasharray="107.1522 244.7062" stroke-dashoffset="0.0000" transform="rotate(-90 263 181)"><title>Kotlin 30.5%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#3178c6" stroke-width="16" stroke-dasharray="82.1872 269.6712" stroke-dashoffset="-107.1522" transform="rotate(-90 263 181)"><title>TypeScript 23.4%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#3572a5" stroke-width="16" stroke-dasharray="68.4442 283.4142" stroke-dashoffset="-189.3393" transform="rotate(-90 263 181)"><title>Python 19.5%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#f1e05a" stroke-width="16" stroke-dasharray="50.4048 301.4536" stroke-dashoffset="-257.7835" transform="rotate(-90 263 181)"><title>JavaScript 14.3%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#f34b7d" stroke-width="16" stroke-dasharray="10.7080 341.1504" stroke-dashoffset="-308.1883" transform="rotate(-90 263 181)"><title>C++ 3.0%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#083fa1" stroke-width="16" stroke-dasharray="8.9172 342.9412" stroke-dashoffset="-318.8962" transform="rotate(-90 263 181)"><title>Markdown 2.5%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#e34c26" stroke-width="16" stroke-dasharray="5.3214 346.5370" stroke-dashoffset="-327.8134" transform="rotate(-90 263 181)"><title>HTML 1.5%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="hsl(312 65% 50%)" stroke-width="16" stroke-dasharray="5.1742 346.6842" stroke-dashoffset="-333.1348" transform="rotate(-90 263 181)"><title>C# 1.5%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#ff5d01" stroke-width="16" stroke-dasharray="3.0870 348.7714" stroke-dashoffset="-338.3089" transform="rotate(-90 263 181)"><title>Astro 0.9%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#000080" stroke-width="16" stroke-dasharray="2.6744 349.1839" stroke-dashoffset="-341.3959" transform="rotate(-90 263 181)"><title>Lua 0.8%</title></circle>
-<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="hsl(184 65% 50%)" stroke-width="16" stroke-dasharray="7.7880 344.0704" stroke-dashoffset="-344.0704" transform="rotate(-90 263 181)"><title>Other 2.2%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#a97bff" stroke-width="16" stroke-dasharray="109.1247 242.7337" stroke-dashoffset="0.0000" transform="rotate(-90 263 181)"><title>Kotlin 31.0%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#3178c6" stroke-width="16" stroke-dasharray="86.5919 265.2665" stroke-dashoffset="-109.1247" transform="rotate(-90 263 181)"><title>TypeScript 24.6%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#3572a5" stroke-width="16" stroke-dasharray="67.0793 284.7791" stroke-dashoffset="-195.7166" transform="rotate(-90 263 181)"><title>Python 19.1%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#f1e05a" stroke-width="16" stroke-dasharray="48.0052 303.8532" stroke-dashoffset="-262.7959" transform="rotate(-90 263 181)"><title>JavaScript 13.6%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#f34b7d" stroke-width="16" stroke-dasharray="10.6289 341.2295" stroke-dashoffset="-310.8011" transform="rotate(-90 263 181)"><title>C++ 3.0%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#083fa1" stroke-width="16" stroke-dasharray="6.5416 345.3168" stroke-dashoffset="-321.4299" transform="rotate(-90 263 181)"><title>Markdown 1.9%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#e34c26" stroke-width="16" stroke-dasharray="5.2820 346.5763" stroke-dashoffset="-327.9715" transform="rotate(-90 263 181)"><title>HTML 1.5%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="hsl(312 65% 50%)" stroke-width="16" stroke-dasharray="5.1359 346.7225" stroke-dashoffset="-333.2536" transform="rotate(-90 263 181)"><title>C# 1.5%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#ff5d01" stroke-width="16" stroke-dasharray="3.0843 348.7740" stroke-dashoffset="-338.3895" transform="rotate(-90 263 181)"><title>Astro 0.9%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="#000080" stroke-width="16" stroke-dasharray="2.6547 349.2037" stroke-dashoffset="-341.4739" transform="rotate(-90 263 181)"><title>Lua 0.8%</title></circle>
+<circle class="donut-segment" cx="263" cy="181" r="56" fill="none" stroke="hsl(184 65% 50%)" stroke-width="16" stroke-dasharray="7.7298 344.1285" stroke-dashoffset="-344.1285" transform="rotate(-90 263 181)"><title>Other 2.2%</title></circle>
 <text class="caption" x="26" y="356">trvny + travnie · public repositories · no forks</text>
 </svg>
