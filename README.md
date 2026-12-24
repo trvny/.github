@@ -30,6 +30,12 @@
 # .github
 > This repo contains shared community resources that will propagate to all public repositories that don't already have their own resource that fills this purpose. You can learn more about this GitHub feature [here](https://help.github.com/en/articles/creating-a-default-community-health-file-for-your-organization).
 
+## Map
+
+- Reusable actions: [`deepsource-pr-report`](.github/actions/deepsource-pr-report/README.md), [`instruction-rot`](.github/actions/instruction-rot/README.md)
+- Workflows (`.github/workflows/`): `upkeep.yml` PR branch updates, shared README blocks, run/cache/deployment cleanup, EOL guard; `repo-settings-sync.yml` repo settings and AI instructions from `trvny/.ai`; `stats.yml` profile SVGs in `assets/profile/`; `instruction-rot.yml` (reusable) instruction checks; `pre-commit.yml`
+- Default community files: [`docs/`](docs/), `.github/ISSUE_TEMPLATE/`
+
 ## [Licenses](LICENSE) <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/github/github-mcp-server/blob/main/pkg/octicons/icons/law-dark.png"><source media="(prefers-color-scheme: light)" srcset="https://github.com/github/github-mcp-server/blob/main/pkg/octicons/icons/law-light.png"><img src="https://github.com/github/github-mcp-server/blob/main/pkg/octicons/icons/law-light.png" width="20" height="20" alt="law"></picture>
 
 [![code license](https://img.shields.io/github/license/trvny/.github?label=code&logo=opensourceinitiative&logoColor=white&color=6f42c1&style=flat-square)](https://spdx.org/licenses/ISC)

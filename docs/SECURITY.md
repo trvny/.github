@@ -1,41 +1,29 @@
 # Security
 
-Security reports are welcome and appreciated.
-
-They are also one of the few categories where **"just open a public issue with every detail"** may be a spectacularly bad idea.
+Security reports are welcome. They're also one of the few cases where **"just open a public issue with every detail"** is a spectacularly bad idea.
 
 ## Supported versions
 
-Unless a repository says otherwise, security fixes are generally made against the current version or current default branch.
-
-Older releases may receive fixes when practical, but there is no universal long-term support policy across these projects.
-
-If you are unsure whether a version is affected, include that information in your report.
+Unless a repository says otherwise, security fixes target the current version or default branch. Older releases may get fixes when practical; there's no universal long-term support policy. Unsure whether a version is affected: say so in the report.
 
 ## Reporting a vulnerability
 
-If the repository has **Private vulnerability reporting** enabled, please use the **Report a vulnerability** option in its Security section.
+Preferred: **Report a vulnerability** in the repository's Security section, if **Private vulnerability reporting** is enabled.
 
-That is the preferred method.
+If it isn't, **do not publish sensitive details, credentials, exploit code or step-by-step instructions in a public issue**. Open a brief issue saying you believe you found a vulnerability and need a private way to send details; we'll arrange it from there.
 
-If private reporting is not available, **do not publish sensitive details, credentials, exploit code, or step-by-step instructions in a public issue**.
+Include, when relevant:
 
-Instead, open a brief issue stating that you believe you found a security vulnerability and need a private way to provide the details. We can arrange the rest from there.
+- affected repository and version or commit;
+- affected component;
+- potential impact;
+- conditions required to reproduce;
+- reproduction steps or proof of concept;
+- any fix or mitigation you've identified.
 
-Please include, when relevant:
-
-- the affected repository and version or commit;
-- what component is affected;
-- the potential impact;
-- the conditions required to reproduce the problem;
-- reproduction steps or a proof of concept;
-- any possible fix or mitigation you already identified.
-
-You do not need to turn the report into an academic paper. Clear and reproducible beats impressive.
+No academic paper needed. Clear and reproducible beats impressive.
 
 ## What counts as a security issue?
-
-Examples include:
 
 - authentication or authorization bypasses;
 - unintended access to private data;
@@ -43,48 +31,36 @@ Examples include:
 - command or code injection;
 - exposed credentials or secrets;
 - dangerous privilege escalation;
-- vulnerabilities that can meaningfully compromise users or systems.
+- anything else that can meaningfully compromise users or systems.
 
-Ordinary bugs, crashes, broken layouts, feature requests, and *"I dislike this API"* are usually better reported through the normal issue tracker.
+Ordinary bugs, crashes, broken layouts, feature requests and *"I dislike this API"* belong in the normal issue tracker.
 
 ## Please avoid
 
-While researching or demonstrating a vulnerability, please avoid:
+While researching or demonstrating a vulnerability:
 
-- accessing data that is not yours;
+- accessing data that isn't yours;
 - modifying or deleting somebody else's data;
 - disrupting services;
 - deliberately attacking third-party systems;
 - exposing secrets publicly;
-- continuing exploitation after you have demonstrated the issue sufficiently.
+- continuing exploitation after the issue is sufficiently demonstrated.
 
-A good proof of concept proves the point.
-
-It does not need a body count.
+A good proof of concept proves the point. It doesn't need a body count.
 
 ## Forks and upstream projects
 
-Some repositories may be forks or build on other open-source projects.
-
-If a vulnerability exists entirely in an upstream project, reporting it to the upstream maintainers is usually the most useful approach.
-
-If the vulnerability is caused by changes made here, or you are unsure where it originated, report it here.
+Some repositories are forks or build on other open-source projects. Vulnerability entirely upstream: report it to the upstream maintainers. Caused by changes made here, or origin unclear: report it here.
 
 ## Disclosure
 
-Please give reasonable time for a vulnerability to be investigated and fixed before publishing full details.
-
-Once a fix is available, coordinated public disclosure is welcome when appropriate.
+Give reasonable time to investigate and fix before publishing full details. Once a fix is available, coordinated public disclosure is welcome.
 
 ## Good-faith research
 
-Good-faith security research is welcome.
+Welcome. Follow this policy, avoid unnecessary harm and make a reasonable effort to report responsibly, and I'll treat your work as an attempt to improve the project, not an attack.
 
-If you follow this policy, avoid unnecessary harm, and make a reasonable effort to report the problem responsibly, I will treat your work as an attempt to improve the project, not as an attack on it.
-
-This is not a bug bounty program and does not promise payment or any particular response time.
-
-It is simply an invitation to report security problems responsibly instead of leaving them quietly ticking under the floorboards.
+Not a bug bounty program: no payment or response time is promised. It's an invitation to report problems responsibly instead of leaving them ticking under the floorboards.
 
 ---
 
