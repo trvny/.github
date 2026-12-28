@@ -8,7 +8,6 @@ on: # yamllint disable-line rule:truthy
     branches: [main]
     paths:
       - ".github/actions/**"
-      - ".github/workflows/instruction-rot.yml"
 
 concurrency:
   group: tag-actions
