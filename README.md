@@ -32,8 +32,8 @@
 
 ## Map
 
-- Reusable actions: [`deepsource-pr-report`](.github/actions/deepsource-pr-report/README.md), [`instruction-rot`](.github/actions/instruction-rot/README.md)
-- Workflows (`.github/workflows/`): `upkeep.yml` PR branch updates, shared README blocks, run/cache/deployment cleanup, EOL guard; `repo-settings-sync.yml` repo settings and AI instructions from `trvny/.ai`; `stats.yml` profile SVGs in `assets/profile/`; `instruction-rot.yml` (reusable) instruction checks; `tag-actions.yml` patch tag per shared-action change, followed by Dependabot in consumer repos; `pre-commit.yml`
+- Reusable action: [`deepsource-pr-report`](.github/actions/deepsource-pr-report/README.md)
+- Workflows (`.github/workflows/`): `upkeep.yml` PR branch updates, shared README blocks, run/cache/deployment cleanup, EOL guard; `repo-settings-sync.yml` repo settings and AI instructions from `trvny/.ai`; `stats.yml` profile SVGs in `assets/profile/`; `tag-actions.yml` patch tag per shared-action change, followed by Dependabot in consumer repos; `pre-commit.yml`
 - Default community files: [`docs/`](docs/), `.github/ISSUE_TEMPLATE/`
 
 ## [Licenses](LICENSE) <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/github/github-mcp-server/blob/main/pkg/octicons/icons/law-dark.png"><source media="(prefers-color-scheme: light)" srcset="https://github.com/github/github-mcp-server/blob/main/pkg/octicons/icons/law-light.png"><img src="https://github.com/github/github-mcp-server/blob/main/pkg/octicons/icons/law-light.png" width="20" height="20" alt="law"></picture>
