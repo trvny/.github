@@ -21,12 +21,12 @@ if [[ ! -s "$manifest" ]]; then
   exit 0
 fi
 
-version="v0.5.3"
+version="v0.5.5"
 platform="linux-amd64"
 archive="brainrot-${version}-${platform}.tar.gz"
 tarball="$tmp/$archive"
 install_dir="$tmp/brainrot-${version}-${platform}-unpacked"
-sha256="4383eb930451bd163b6545f9c51ee78970beea9af982d4d32f2e56c25c9ec638"
+sha256="b746fa592ba7308975ed08db9c0d0d723e67eb338bc6170944dacd30e34310b9"
 
 # Same job may run both checks. Verify and unpack the compiler only once.
 brainrot="$(find "$install_dir" -type f -name brainrot -perm -u+x -print -quit 2>/dev/null || true)"

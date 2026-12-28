@@ -14,7 +14,7 @@ downloading the language runtimes.
   with:
     fetch-depth: 0
     persist-credentials: false
-- uses: trvny/.github/.github/actions/instruction-rot@<pinned-commit-sha>
+- uses: trvny/.github/.github/actions/instruction-rot@<pinned-commit-sha> # vX.Y.Z
   with:
     base-sha: ${{ github.event.pull_request.base.sha || github.event.before }}
     head-sha: ${{ github.event.pull_request.head.sha || github.sha }}
