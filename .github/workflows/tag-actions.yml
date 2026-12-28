@@ -1,0 +1,37 @@
+---
+name: Tag shared actions
+
+# Consumers pin a commit SHA with a version comment. Dependabot only moves such
+# pins between tags, so every shared-action change on main gets a patch tag.
+on: # yamllint disable-line rule:truthy
+  push:
+    branches: [main]
+    paths:
+      - ".github/actions/**"
+      - ".github/workflows/instruction-rot.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: tag-actions
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  tag:
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+    steps:
+      - name: Create next patch tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest="$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[].ref | ltrimstr("refs/tags/") | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' | sort -V | tail -n 1)"
+          next="v1.0.0"
+          if [[ -n "$latest" ]]; then
+            next="${latest%.*}.$((${latest##*.} + 1))"
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$next" -f sha="$GITHUB_SHA" --jq .ref

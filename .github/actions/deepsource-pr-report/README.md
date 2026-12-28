@@ -16,7 +16,7 @@ For concurrency, serialize per repository in that job with `group: deepsource-re
 across commit SHAs; the reporter also verifies that the PR head still matches.
 
 ```yaml
-- uses: trvny/.github/.github/actions/deepsource-pr-report@PINNED_COMMIT_SHA
+- uses: trvny/.github/.github/actions/deepsource-pr-report@PINNED_COMMIT_SHA # vX.Y.Z
   with:
     deepsource-token: ${{ secrets.DEEPSOURCE_PAT }}
     github-token: ${{ github.token }}
