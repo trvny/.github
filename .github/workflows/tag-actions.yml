@@ -9,10 +9,10 @@ on: # yamllint disable-line rule:truthy
     paths:
       - ".github/actions/**"
       - ".github/workflows/instruction-rot.yml"
-  workflow_dispatch:
 
 concurrency:
   group: tag-actions
+  queue: max
   cancel-in-progress: false
 
 permissions: {}
