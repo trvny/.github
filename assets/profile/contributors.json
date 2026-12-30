@@ -289,6 +289,13 @@
       "avatarUrl": "https://avatars.githubusercontent.com/in/158384?v=4",
       "profileUrl": "https://github.com/apps/graphite-app",
       "type": "Bot"
+    },
+    {
+      "id": 307623931,
+      "login": "graphify-labs[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/4356270?v=4",
+      "profileUrl": "https://github.com/apps/graphify-labs",
+      "type": "Bot"
     }
   ]
 }
