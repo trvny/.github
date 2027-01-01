@@ -296,6 +296,13 @@
       "avatarUrl": "https://avatars.githubusercontent.com/in/4356270?v=4",
       "profileUrl": "https://github.com/apps/graphify-labs",
       "type": "Bot"
+    },
+    {
+      "id": 206951365,
+      "login": "cursor[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/1210556?v=4",
+      "profileUrl": "https://github.com/cursor%5Bbot%5D",
+      "type": "User"
     }
   ]
 }
